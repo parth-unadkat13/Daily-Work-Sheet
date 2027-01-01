@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#245a91">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+    <title>Daily Work Sheet</title>
+
+    <style>
+        /* ---------------------------------
+           1. Global styles
+        --------------------------------- */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #e9edf2;
+            color: #263238;
+        }
+
+        button {
+            border: none;
+            padding: 9px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        /* ---------------------------------
+           2. Main worksheet
+        --------------------------------- */
+        .worksheet {
+            position: relative;
+            max-width: 850px;
+            min-height: 100vh;
+            margin: auto;
+            padding: 30px 15px;
+            background: #fffdf7;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px #0002;
+        }
+
+        /* ---------------------------------
+           3. Worksheet header
+        --------------------------------- */
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .important-section {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .section-title {
+            margin-bottom: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #8eb2d8;
+
+        }
+
+        /* Date and Day Card */
+        .date-section {
+            width: 245px;
+            min-width: 220px;
+            padding: 17px;
+            border: 1px solid #d8e6f5;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #f4f8ff, #e8f1fc);
+            box-shadow: 0 8px 22px rgba(36, 90, 145, 0.09);
+            text-align: left;
+        }
+
+        .date-label {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 13px;
+            color: #6c829b;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+        }
+
+        .date-label-icon {
+            display: grid;
+            width: 25px;
+            height: 25px;
+            place-items: center;
+            border-radius: 8px;
+            background: #dceafb;
+            color: #245a91;
+            font-size: 15px;
+        }
+
+        .day-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        #dayName {
+            color: #1d4775;
+            font-size: 24px;
+            font-weight: 750;
+            letter-spacing: -0.7px;
+        }
+
+        .day-caption {
+            margin-top: 4px;
+            color: #8293a7;
+            font-size: 12px;
+        }
+
+        #datePicker {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1px solid #d2dfed;
+            border-radius: 9px;
+            outline: none;
+            background: white;
+            color: #34495e;
+            font-size: 14px;
+        }
+
+        #datePicker:focus {
+            border-color: #5b8fc5;
+            box-shadow: 0 0 0 3px rgba(36, 90, 145, 0.12);
+        }
+
+        .navigation {
+            display: grid;
+            justify-content: flex-start;
+            grid-template-columns: 42px 1fr 42px;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .navigation button {
+            min-height: 38px;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+
+        .nav-btn {
+            border: 1px solid #d6e3f1;
+            background: white;
+            color: #345b82;
+            font-size: 17px;
+        }
+
+        .nav-btn:hover {
+            background: #e0ecfa;
+        }
+
+        .today-btn {
+            background: #245a91;
+            color: white;
+            box-shadow: 0 3px 8px rgba(36, 90, 145, 0.2);
+        }
+
+        .today-btn:hover {
+            background: #194875;
+        }
+
+
+        /* ---------------------------------
+           4. Notebook lines and text areas
+        --------------------------------- */
+        .line {
+            display: flex;
+            align-items: flex-start;
+            min-height: 38px;
+            border-bottom: 1px solid #b8cee5;
+        }
+
+        .line-number {
+            flex-shrink: 0;
+            width: 35px;
+            margin-top: 10px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .line textarea {
+            width: 100%;
+            min-width: 0;
+            min-height: 38px;
+            padding: 8px 3px;
+            border: none;
+            outline: none;
+            resize: none;
+            overflow: hidden;
+            background: transparent;
+            color: #263238;
+            font-family: inherit;
+            font-size: 16px;
+            line-height: 21px;
+        }
+
+        .line textarea::placeholder {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        /* ---------------------------------
+           5. Daily task section
+        --------------------------------- */
+        .task-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #8eb2d8;
+        }
+
+        .task-heading h3 {
+            margin: 0;
+        }
+
+        .task-count {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .task-checkbox {
+            flex-shrink: 0;
+            width: 17px;
+            height: 17px;
+            margin: 10px 10px 0 0;
+            accent-color: #278447;
+            cursor: pointer;
+        }
+
+        .completed textarea {
+            color: #888;
+            text-decoration: line-through;
+        }
+
+        .completed .line-number {
+            color: #278447;
+        }
+
+        /* ---------------------------------
+           6. Worksheet footer and status
+        --------------------------------- */
+        .sheet-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .add-btn {
+            background: #278447;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .save-status {
+            color: #278447;
+            font-size: 13px;
+        }
+
+        /* ---------------------------------
+           7. Date-wise history
+        --------------------------------- */
+        .history-section {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid #8eb2d8;
+        }
+
+        .history-section h3 {
+            margin: 0 0 15px;
+        }
+
+        .history-date {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 10px;
+            border-bottom: 1px solid #b8cee5;
+            cursor: pointer;
+        }
+
+        .history-date:hover {
+            background: #edf4fa;
+        }
+
+        .history-date.active {
+            border-left: 3px solid #245a91;
+            background: #e0edf9;
+        }
+
+        .history-day {
+            color: #245a91;
+            font-weight: bold;
+        }
+
+        .history-task-count {
+            color: #777;
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .no-history {
+            padding: 20px;
+            color: #888;
+            text-align: center;
+        }
+
+        /* ---------------------------------
+           8. Mobile responsive styles
+        --------------------------------- */
+        @media (max-width: 600px) {
+            body {
+                padding: 8px;
+            }
+
+            .worksheet {
+                padding: 20px 15px;
+            }
+
+            .sheet-header {
+                flex-direction: column-reverse;
+                gap: 20px;
+            }
+
+            .date-section {
+                width: 100%;
+                min-width: 0;
+                max-width: 360px;
+                padding: 15px;
+            }
+
+            #dayName {
+                font-size: 23px;
+            }
+
+            .line-number {
+                width: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="worksheet">
+        <header class="sheet-header">
+            <section class="important-section" aria-labelledby="importantHeading">
+                <div class="section-title" id="importantHeading">Important Work</div>
+                <div id="importantLines"></div>
+            </section>
+
+            <section class="date-section" aria-label="Select worksheet date">
+
+                <div class="date-label">
+                    <span class="date-label-icon">▦</span>
+                    WORKSHEET DATE
+                </div>
+
+                <div class="day-display">
+                    <div>
+                        <div id="dayName"></div>
+                        <div class="day-caption">Your daily plan</div>
+                    </div>
+
+                    <!-- <span class="date-badge">✦</span> -->
+                </div>
+
+                <input type="date" id="datePicker">
+
+                <nav class="navigation">
+                    <button type="button" class="nav-btn" id="prevDate">&#8592;</button>
+                    <button type="button" class="today-btn" id="todayBtn">Today</button>
+                    <button type="button" class="nav-btn" id="nextDate">&#8594;</button>
+                </nav>
+
+            </section>
+        </header>
+
+        <section class="tasks-section" aria-labelledby="tasksHeading">
+            <div class="task-heading">
+                <h3 id="tasksHeading">Daily Tasks</h3>
+                <span class="task-count" id="taskCount">20 lines</span>
+            </div>
+
+            <div id="taskLines"></div>
+
+            <footer class="sheet-footer">
+                <button type="button" class="add-btn" id="addLines">
+                    + Add Lines
+                </button>
+                <span class="save-status" id="saveStatus" role="status" aria-live="polite">
+                    All changes saved locally
+                </span>
+            </footer>
+        </section>
+
+        <section class="history-section" aria-labelledby="historyHeading">
+            <h3 id="historyHeading">Task History</h3>
+            <div id="dateHistory"></div>
+        </section>
+    </main>
+
+    <script>
+        "use strict";
+
+        /* ---------------------------------
+           1. DOM element references
+        --------------------------------- */
+        const importantContainer = document.getElementById("importantLines");
+        const taskContainer = document.getElementById("taskLines");
+        const datePicker = document.getElementById("datePicker");
+        const dayName = document.getElementById("dayName");
+        const taskCount = document.getElementById("taskCount");
+        const saveStatus = document.getElementById("saveStatus");
+        const historyContainer = document.getElementById("dateHistory");
+
+        /* ---------------------------------
+           2. Application state and settings
+        --------------------------------- */
+        const STORAGE_PREFIX = "worksheet_";
+        const MAX_HISTORY_DAYS = 10;
+
+        let currentDate = getTodayDate();
+        let worksheetData = createDefaultData();
+
+        /* ---------------------------------
+           3. Date helper functions
+        --------------------------------- */
+
+        // Return today's date in local YYYY-MM-DD format.
+        function getTodayDate() {
+            const date = new Date();
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        }
+
+        // Convert a YYYY-MM-DD date string into a Date object safely.
+        function parseLocalDate(dateString) {
+            return new Date(`${dateString}T12:00:00`);
+        }
+
+        // Format a Date object as YYYY-MM-DD.
+        function formatDateForStorage(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        }
+
+        /* ---------------------------------
+           4. Worksheet data functions
+        --------------------------------- */
+
+        // Create a blank worksheet with 5 important-work lines and 20 tasks.
+        function createDefaultData() {
+            return {
+                important: Array(5).fill(""),
+                tasks: Array.from({ length: 20 }, () => ({
+                    text: "",
+                    completed: false
+                }))
+            };
+        }
+
+        // Load saved data for the currently selected date.
+        function loadData() {
+            const storageKey = STORAGE_PREFIX + currentDate;
+            const savedData = localStorage.getItem(storageKey);
+
+            try {
+                if (!savedData) {
+                    worksheetData = createDefaultData();
+                } else {
+                    const parsedData = JSON.parse(savedData);
+
+                    // Basic validation protects the page from malformed saved data.
+                    worksheetData = {
+                        important: Array.isArray(parsedData.important)
+                            ? parsedData.important
+                            : Array(5).fill(""),
+                        tasks: Array.isArray(parsedData.tasks)
+                            ? parsedData.tasks.map(task => ({
+                                text: typeof task.text === "string" ? task.text : "",
+                                completed: Boolean(task.completed)
+                            }))
+                            : createDefaultData().tasks
+                    };
+                }
+            } catch (error) {
+                console.error("Unable to read worksheet data:", error);
+                worksheetData = createDefaultData();
+            }
+
+            renderWorksheet();
+        }
+
+        // Check whether at least one important-work item or task has text.
+        function hasWrittenWork(data) {
+            const hasImportantWork = data.important.some(
+                work => work.trim() !== ""
+            );
+
+            const hasDailyTasks = data.tasks.some(
+                task => task.text.trim() !== ""
+            );
+
+            return hasImportantWork || hasDailyTasks;
+        }
+
+        // Save the current worksheet to localStorage.
+        function saveData() {
+            try {
+                const storageKey = STORAGE_PREFIX + currentDate;
+
+                if (hasWrittenWork(worksheetData)) {
+                    localStorage.setItem(
+                        storageKey,
+                        JSON.stringify(worksheetData)
+                    );
+                } else {
+                    localStorage.removeItem(storageKey);
+                }
+
+                cleanOldHistory();
+                renderHistory();
+
+                saveStatus.textContent = "✓ All changes saved locally";
+            } catch (error) {
+                console.error("Unable to save worksheet data:", error);
+                saveStatus.textContent = "Unable to save data";
+            }
+        }
+
+        /* ---------------------------------
+           5. Worksheet rendering functions
+        --------------------------------- */
+
+        // Render the complete worksheet for the selected date.
+        function renderWorksheet() {
+            datePicker.value = currentDate;
+
+            dayName.textContent = parseLocalDate(currentDate)
+                .toLocaleDateString("en-IN", { weekday: "long" });
+
+            renderImportantLines();
+            renderTaskLines();
+        }
+
+        // Automatically adjust a textarea's height to fit its content.
+        function autoResize(textarea) {
+            textarea.style.height = "auto";
+            textarea.style.height = `${textarea.scrollHeight}px`;
+        }
+
+        // Create the five important-work text lines.
+        function renderImportantLines() {
+            importantContainer.innerHTML = "";
+
+            worksheetData.important.forEach((value, index) => {
+                const line = document.createElement("div");
+                line.className = "line";
+
+                const number = document.createElement("span");
+                number.className = "line-number";
+                number.textContent = `${index + 1}.`;
+
+                const textarea = document.createElement("textarea");
+                textarea.rows = 1;
+                textarea.value = value;
+                textarea.setAttribute("aria-label", `Important work ${index + 1}`);
+
+                textarea.addEventListener("input", () => {
+                    worksheetData.important[index] = textarea.value;
+                    autoResize(textarea);
+                    saveData();
+                });
+
+                line.append(number, textarea);
+                importantContainer.appendChild(line);
+                autoResize(textarea);
+            });
+        }
+
+        // Create all daily task lines and their completion checkboxes.
+        function renderTaskLines() {
+            taskContainer.innerHTML = "";
+
+            worksheetData.tasks.forEach((task, index) => {
+                const line = document.createElement("div");
+                line.className = "line";
+
+                if (task.completed) {
+                    line.classList.add("completed");
+                }
+
+                const number = document.createElement("span");
+                number.className = "line-number";
+                number.textContent = `${index + 1}.`;
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.className = "task-checkbox";
+                checkbox.checked = task.completed;
+                checkbox.setAttribute("aria-label", `Mark task ${index + 1} complete`);
+
+                const textarea = document.createElement("textarea");
+                textarea.rows = 1;
+                textarea.value = task.text;
+                textarea.setAttribute("aria-label", `Task ${index + 1}`);
+
+                // Save task text as the user types.
+                textarea.addEventListener("input", () => {
+                    worksheetData.tasks[index].text = textarea.value;
+                    autoResize(textarea);
+                    saveData();
+                });
+
+                // Update task completion state.
+                checkbox.addEventListener("change", () => {
+                    worksheetData.tasks[index].completed = checkbox.checked;
+                    line.classList.toggle("completed", checkbox.checked);
+                    saveData();
+                });
+
+                // Ctrl + Enter moves focus to the next task line.
+                textarea.addEventListener("keydown", event => {
+                    if (event.key !== "Enter" || !event.ctrlKey) {
+                        return;
+                    }
+
+                    event.preventDefault();
+
+                    if (index === worksheetData.tasks.length - 1) {
+                        addNewLines(false);
+                    }
+
+                    const textareas = taskContainer.querySelectorAll("textarea");
+                    textareas[index + 1]?.focus();
+                });
+
+                line.append(number, checkbox, textarea);
+                taskContainer.appendChild(line);
+                autoResize(textarea);
+            });
+
+            taskCount.textContent = `${worksheetData.tasks.length} lines`;
+        }
+
+        /* ---------------------------------
+           6. Add task lines
+        --------------------------------- */
+
+        // Add two blank task lines.
+        function addNewLines(shouldFocus = true) {
+            worksheetData.tasks.push(
+                { text: "", completed: false },
+                { text: "", completed: false }
+            );
+
+            saveData();
+            renderTaskLines();
+
+            if (shouldFocus) {
+                const textareas = taskContainer.querySelectorAll("textarea");
+                textareas[textareas.length - 2]?.focus();
+            }
+        }
+
+        document.getElementById("addLines").addEventListener("click", () => {
+            addNewLines();
+        });
+
+        /* ---------------------------------
+           7. Date navigation
+        --------------------------------- */
+
+        // Load a different date.
+        function changeDate(date) {
+            if (!date) return;
+
+            currentDate = date;
+            loadData();
+            renderHistory();
+        }
+
+        // Date picker change.
+        datePicker.addEventListener("change", () => {
+            changeDate(datePicker.value);
+        });
+
+        // Move backward or forward by the specified number of days.
+        function moveDate(numberOfDays) {
+            const date = parseLocalDate(currentDate);
+            date.setDate(date.getDate() + numberOfDays);
+
+            changeDate(formatDateForStorage(date));
+        }
+
+        document.getElementById("prevDate").addEventListener("click", () => {
+            moveDate(-1);
+        });
+
+        document.getElementById("nextDate").addEventListener("click", () => {
+            moveDate(1);
+        });
+
+        document.getElementById("todayBtn").addEventListener("click", () => {
+            changeDate(getTodayDate());
+        });
+
+        /* ---------------------------------
+           8. Date-wise history functions
+        --------------------------------- */
+
+        // Return all saved worksheet dates in ascending order.
+        function getSavedDates() {
+            const dates = [];
+
+            for (let index = 0; index < localStorage.length; index++) {
+                const key = localStorage.key(index);
+
+                if (!key || !key.startsWith(STORAGE_PREFIX)) {
+                    continue;
+                }
+
+                const date = key.slice(STORAGE_PREFIX.length);
+
+                if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                    dates.push(date);
+                }
+            }
+
+            return dates.sort();
+        }
+
+        // Keep only the latest MAX_HISTORY_DAYS saved worksheet dates.
+        function cleanOldHistory() {
+            const dates = getSavedDates();
+
+            while (dates.length > MAX_HISTORY_DAYS) {
+                const oldestDate = dates.shift();
+                localStorage.removeItem(STORAGE_PREFIX + oldestDate);
+            }
+        }
+
+        // Render the saved date history.
+        function renderHistory() {
+            historyContainer.innerHTML = "";
+
+            const dates = getSavedDates();
+
+            if (dates.length === 0) {
+                const emptyMessage = document.createElement("div");
+                emptyMessage.className = "no-history";
+                emptyMessage.textContent = "No saved tasks";
+                historyContainer.appendChild(emptyMessage);
+                return;
+            }
+
+            // Newest saved date appears first.
+            dates.reverse().forEach(date => {
+                let data;
+
+                try {
+                    data = JSON.parse(
+                        localStorage.getItem(STORAGE_PREFIX + date)
+                    );
+                } catch (error) {
+                    console.error(`Unable to read history for ${date}:`, error);
+                    return;
+                }
+
+                if (!data || !Array.isArray(data.tasks)) {
+                    return;
+                }
+
+                const writtenTasks = data.tasks.filter(
+                    task => task.text.trim() !== ""
+                );
+
+                const completedTasks = writtenTasks.filter(
+                    task => task.completed
+                ).length;
+
+                const dateObject = parseLocalDate(date);
+
+                const formattedDate = dateObject.toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric"
+                });
+
+                const day = dateObject.toLocaleDateString("en-IN", {
+                    weekday: "long"
+                });
+
+                const row = document.createElement("div");
+                row.className = "history-date";
+
+                if (date === currentDate) {
+                    row.classList.add("active");
+                }
+
+                const dateDetails = document.createElement("div");
+
+                const dayElement = document.createElement("div");
+                dayElement.className = "history-day";
+                dayElement.textContent = day;
+
+                const dateElement = document.createElement("div");
+                dateElement.textContent = formattedDate;
+
+                dateDetails.append(dayElement, dateElement);
+
+                const taskDetails = document.createElement("div");
+                taskDetails.className = "history-task-count";
+                taskDetails.textContent =
+                    `${completedTasks}/${writtenTasks.length} Completed  ❯`;
+
+                row.append(dateDetails, taskDetails);
+
+                // Open the selected date's worksheet.
+                row.addEventListener("click", () => {
+                    changeDate(date);
+
+                    document.querySelector(".worksheet").scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                });
+
+                historyContainer.appendChild(row);
+            });
+        }
+
+        /* ---------------------------------
+           9. Progressive Web App service worker
+        --------------------------------- */
+
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./service-worker.js")
+                    .then(registration => {
+                        console.log(
+                            "Service worker registered successfully:",
+                            registration
+                        );
+                    })
+                    .catch(error => {
+                        console.error(
+                            "Service worker registration failed:",
+                            error
+                        );
+                    });
+            });
+        }
+
+        /* ---------------------------------
+           10. Initial application setup
+        --------------------------------- */
+
+        cleanOldHistory();
+        loadData();
+        renderHistory();
+    </script>
+</body>
+
+</html>
